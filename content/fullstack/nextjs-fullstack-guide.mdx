@@ -1,0 +1,52 @@
+---
+title: "Next.js 全栈开发指南"
+date: "2025-03-10"
+category: "fullstack"
+excerpt: "App Router、Server Components 与 API Routes"
+---
+
+Next.js 14 的 App Router 将前端与后端能力统一，适合全栈开发。
+
+## App Router 基础
+
+- **文件即路由**：`app/` 目录下的 `page.tsx` 对应路由，`layout.tsx` 提供共享布局。
+- **服务端组件**：默认是 Server Component，可直接访问数据库、环境变量，无需 API 层。
+- **客户端组件**：需要交互时在文件顶部加 `"use client"`。
+
+## Server Components 与数据获取
+
+在服务端组件中直接 async 获取数据，无需 useEffect：
+
+```tsx
+// app/posts/page.tsx
+async function PostsPage() {
+  const posts = await db.post.findMany();
+  return (
+    <ul>
+      {posts.map((p) => (
+        <li key={p.id}>{p.title}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+## 服务端与客户端协作
+
+- 服务端：负责数据获取、SEO、首屏渲染。
+- 客户端：负责表单、动画、浏览器 API。
+- 通过 props 将服务端数据传给客户端组件。
+
+## API Routes
+
+在 `app/api/` 下创建 `route.ts` 即可定义接口：
+
+```typescript
+// app/api/users/route.ts
+export async function GET() {
+  const users = await db.user.findMany();
+  return Response.json(users);
+}
+```
+
+结合 Server Actions 可进一步简化表单提交等场景。

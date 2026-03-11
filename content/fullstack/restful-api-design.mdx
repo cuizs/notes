@@ -1,0 +1,52 @@
+---
+title: "RESTful API 设计规范"
+date: "2025-03-05"
+category: "fullstack"
+excerpt: "资源命名、状态码、版本管理最佳实践"
+---
+
+良好的 API 设计能提升前后端协作效率和系统可维护性。
+
+## 资源命名
+
+- 使用**名词复数**：`/users`、`/articles`，避免动词。
+- 层级表达关系：`/users/123/orders` 表示某用户的订单。
+- 保持小写，单词用连字符：`/user-profiles`。
+
+## HTTP 方法语义
+
+| 方法 | 用途 | 示例 |
+|------|------|------|
+| GET | 获取资源 | `GET /users/1` |
+| POST | 创建资源 | `POST /users` |
+| PUT | 全量更新 | `PUT /users/1` |
+| PATCH | 部分更新 | `PATCH /users/1` |
+| DELETE | 删除资源 | `DELETE /users/1` |
+
+## 状态码使用
+
+- `200`：成功（GET、PUT、PATCH）
+- `201`：创建成功（POST）
+- `204`：成功无内容（DELETE）
+- `400`：请求参数错误
+- `401`：未认证
+- `403`：无权限
+- `404`：资源不存在
+- `500`：服务端错误
+
+## 版本管理
+
+通过 URL 或 Header 做版本控制：
+
+```
+/api/v1/users
+Accept: application/vnd.api+json;version=2
+```
+
+## 分页与过滤
+
+```
+GET /articles?page=2&limit=20&sort=-createdAt&category=tech
+```
+
+返回中附带总数和元信息，便于前端分页组件使用。

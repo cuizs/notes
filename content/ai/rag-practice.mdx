@@ -1,0 +1,49 @@
+---
+title: "RAG 检索增强生成实践"
+date: "2025-03-06"
+category: "ai"
+excerpt: "向量库、检索流程与实现要点"
+---
+
+RAG（Retrieval-Augmented Generation）通过检索相关文档来增强大模型回答的准确性和时效性。
+
+## 基本流程
+
+1. **文档切分**：将长文档按段落或语义块切分。
+2. **向量化**：用 Embedding 模型将文本转为向量。
+3. **存储**：向量存入向量数据库（如 Chroma、Pinecone、Milvus）。
+4. **检索**：用户提问时，将问题向量化，检索最相似的文档块。
+5. **生成**：将检索结果作为上下文，与大模型一起生成回答。
+
+## 简单实现示例
+
+```python
+from openai import OpenAI
+
+def rag_query(question: str, docs: list[str], top_k: int = 3):
+    client = OpenAI()
+    # 1. 问题向量化
+    q_emb = client.embeddings.create(
+        model="text-embedding-3-small",
+        input=question
+    ).data[0].embedding
+
+    # 2. 文档向量化并计算相似度（此处简化，实际用向量库）
+    # 3. 取 top_k 文档作为上下文
+    context = "\n\n".join(docs[:top_k])
+    # 4. 调用大模型
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": f"根据以下上下文回答：\n{context}"},
+            {"role": "user", "content": question}
+        ]
+    )
+    return response.choices[0].message.content
+```
+
+## 注意事项
+
+- 切分策略影响召回质量，可结合语义边界和长度。
+- 向量库选型要考虑规模、延迟和成本。
+- 上下文长度有限，需控制检索数量与排序策略。

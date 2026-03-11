@@ -1,0 +1,54 @@
+---
+title: "Tailwind CSS 实用技巧"
+date: "2025-03-07"
+category: "frontend"
+excerpt: "响应式、暗色模式、组件复用等实用技巧"
+---
+
+Tailwind 以原子类著称，掌握一些技巧能显著提升开发效率。
+
+## 响应式设计
+
+使用断点前缀 `sm:`、`md:`、`lg:` 实现移动优先布局：
+
+```html
+<div class="w-full md:w-1/2 lg:w-1/3 p-4 md:p-6">
+  内容随屏幕宽度自适应
+</div>
+```
+
+## 暗色模式
+
+通过 `dark:` 前缀为暗色主题定制样式，配合 `prefers-color-scheme` 或手动切换：
+
+```html
+<div class="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100">
+  自动适配系统主题
+</div>
+```
+
+## 组件复用与 @apply
+
+重复的类组合可用 `@apply` 抽取到 CSS 中：
+
+```css
+@layer components {
+  .btn-primary {
+    @apply rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700;
+  }
+}
+```
+
+注意不要过度使用，保持 Tailwind 的原子化优势。
+
+## 任意值语法
+
+需要精确数值时使用方括号：
+
+```html
+<div class="w-[347px] top-[117px]">
+  精确控制尺寸
+</div>
+```
+
+结合 CSS 变量可做主题化：`bg-[var(--accent)]`。

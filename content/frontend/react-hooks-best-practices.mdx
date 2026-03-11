@@ -1,0 +1,52 @@
+---
+title: "React Hooks 最佳实践"
+date: "2025-03-08"
+category: "frontend"
+excerpt: "深入理解 useState、useEffect 及自定义 Hooks 的实用技巧"
+---
+
+React Hooks 自 16.8 版本引入以来，已成为函数式组件的核心。本文总结 useState、useEffect 及自定义 Hooks 的实用技巧。
+
+## useState 使用要点
+
+- **函数式更新**：当新状态依赖旧状态时，使用函数形式避免闭包陷阱。
+
+```javascript
+// 推荐
+setCount((prev) => prev + 1);
+
+// 避免在循环/异步中直接使用 count
+```
+
+- **复杂状态拆分**：相关状态放一起，独立状态分开管理，便于理解和维护。
+
+## useEffect 依赖与清理
+
+- **依赖数组要完整**：ESLint 的 `exhaustive-deps` 规则能帮助发现遗漏的依赖。
+- **清理副作用**：订阅、定时器、事件监听等需要在 return 中清理。
+
+```javascript
+useEffect(() => {
+  const timer = setInterval(() => {}, 1000);
+  return () => clearInterval(timer);
+}, []);
+```
+
+## 自定义 Hooks 封装
+
+将可复用的逻辑抽成自定义 Hook，命名以 `use` 开头：
+
+```javascript
+function useLocalStorage(key, initialValue) {
+  const [value, setValue] = useState(() => {
+    if (typeof window === 'undefined') return initialValue;
+    return JSON.parse(localStorage.getItem(key)) ?? initialValue;
+  });
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+  return [value, setValue];
+}
+```
+
+合理使用 Hooks 能让组件逻辑更清晰、复用性更高。
